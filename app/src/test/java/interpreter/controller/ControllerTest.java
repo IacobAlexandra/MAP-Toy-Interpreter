@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,7 +24,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException,InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -31,27 +32,27 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws MyException, InterruptedException{
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
     @Test
-    void fileExampleReadsBothNumbersAndClosesTheFile() throws Exception {
+    void fileExampleReadsBothNumbersAndClosesTheFile() throws Exception, InterruptedException {
         Path in = dir.resolve("test.in");
         Files.writeString(in, "15\n50\n");
         PrgState s = run(Examples.fileExample(in.toString()));
@@ -60,7 +61,7 @@ class ControllerTest {
         assertTrue(s.getFileTable().toMap().isEmpty());
     }
     @Test
-    void fileExampleWithEmptyFilePrintsZeros() throws Exception {
+    void fileExampleWithEmptyFilePrintsZeros() throws Exception, InterruptedException {
         Path input = dir.resolve("empty.in");
         Files.writeString(input, "");
         PrgState state = run(Examples.fileExample(input.toString()));
@@ -71,7 +72,7 @@ class ControllerTest {
     }
 
     @Test
-    void logFileContainsTheFourSectionsInOrder() throws Exception {
+    void logFileContainsTheFourSectionsInOrder() throws Exception, InterruptedException {
         run(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));
 
@@ -83,14 +84,14 @@ class ControllerTest {
     }
 
     @Test
-    void example5PrintsFive() throws MyException{
+    void example5PrintsFive() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX5);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(5), state.getOut().get(0));
     }
 
     @Test
-    void example6PrintsReferences() throws MyException {
+    void example6PrintsReferences() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX6);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -101,7 +102,7 @@ class ControllerTest {
     }
 
     @Test
-    void example7Prints20And25() throws MyException {
+    void example7Prints20And25() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX7);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -111,7 +112,7 @@ class ControllerTest {
     }
 
     @Test
-    void example8Prints20And35() throws MyException {
+    void example8Prints20And35() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX8);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -121,7 +122,7 @@ class ControllerTest {
     }
 
     @Test
-    void example9Prints20() throws MyException {
+    void example9Prints20() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX9);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -130,7 +131,7 @@ class ControllerTest {
     }
 
     @Test
-    void example10Prints4To0() throws MyException {
+    void example10Prints4To0() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX10);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -141,5 +142,21 @@ class ControllerTest {
         }
     }
 
+    @Test
+    void removeCompletedPrgKeepsOnlyActiveStates() throws MyException{
+        PrgState activeState = PrgState.of(new NopStmt());
+        PrgState completedState = PrgState.of(new NopStmt());
 
+        completedState.oneStep();
+
+        Repository repo = new Repository(activeState, dir.resolve("log.txt").toString());
+        Controller controller = new Controller(repo, false);
+
+        List<PrgState> prgList = List.of(activeState, completedState);
+        List<PrgState> resultPrgList = controller.removeCompletedPrg(prgList);
+
+        assertEquals(List.of(activeState), resultPrgList);
+    }
+
+    //TODO: EX11 to test Scheduler fully
 }
