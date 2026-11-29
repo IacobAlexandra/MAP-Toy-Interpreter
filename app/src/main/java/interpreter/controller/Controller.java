@@ -2,15 +2,18 @@ package interpreter.controller;
 
 import interpreter.exceptions.*;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IHeap;
 import interpreter.repository.IRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static interpreter.controller.GarbageCollector.*;
+
 
 /*
     ~Thread vs Executor~
@@ -84,6 +87,21 @@ public class Controller {
             System.out.println(prg);    //prg.toString()
         }
     }
+
+    // GC.
+    // collect root addresses from All SymTables -> safeGC on it all
+    // Collector is called between 2 `rounds`
+    private void collectGarbage(List<PrgState> prgList) {
+
+        Set<Integer> roots = getAddrFromSymTable(prgList.stream()
+                .flatMap(p -> p.getSymTable().toMap().values().stream())
+                .toList()); // the values of ALL SymTables
+
+        IHeap heap = prgList.getFirst().getHeap(); // heap is shared by all threads, any state works
+
+        heap.setContent(safeGarbageCollector(roots, heap.getContent()));
+    }
+
     // complete execution – executes until the ExeStack is empty;
     public void allStep() throws MyException, InterruptedException {
         executor = Executors.newFixedThreadPool(2);
@@ -103,7 +121,7 @@ public class Controller {
             }
 
             while (!prgList.isEmpty()) {
-                // TODO: collectGarbage(prgList); // Collect garbage using references from all active states
+                collectGarbage(prgList); // Collect garbage using references from all active states
 
                 oneStepForAllPrg(prgList); // Execute one step per active state
 

@@ -5,20 +5,16 @@ package interpreter.controller;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
-// UNSAFE: meaning it deletes TOO MUCH
+// UNSAFE: meaning it deletes TOO MUCH (keeps too little)
 //      There are cases when in the heap there is allocated a value, but because of some .update() we lost all pointers to it
 //       the Unsafe Garbage Collector will mistakenly remove that value jut bcs it doesn't have a variable that is a pointer to it
 //                 aka it doesn't appear in the SymTable
 // SAFE: ...
 public final class GarbageCollector {
-    private GarbageCollector() {
-    }
+    private GarbageCollector() {}
 
     /**
      * The addresses of all the RefValues from the SymTable.

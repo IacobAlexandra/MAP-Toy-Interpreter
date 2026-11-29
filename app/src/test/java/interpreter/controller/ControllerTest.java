@@ -1,9 +1,9 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.adt.*;
+import interpreter.model.exp.ValueExp;
 import interpreter.model.stmt.*;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
@@ -159,4 +159,30 @@ class ControllerTest {
     }
 
     //TODO: EX11 to test Scheduler fully
+
+    // NOTE: execute in the pipeline: allStep() → oneStepForAllPrg() → PrgState.oneStep() → stmt.execute(state)
+
+    @Test
+    void collectorAlsoKeepsLocationReferencedOnlyByChild() throws MyException, InterruptedException{
+
+        IStmt childProgram = new CompStmt(
+         //ROUND 1
+          new VarDeclStmt("v", new RefType(new IntType())), // NOTE: `int* v = 5` == VarDeclStmt + NewStmt!!!
+          new CompStmt(
+                  //ROUND 2
+                  new NewStmt("v", new ValueExp(new IntValue(5))),
+                  // ROUND 3         // Why ROUND3: the collector is called between every 2 rounds. If we leave only R1 and R2, the GC wouldn't be
+                  new NopStmt()      // called again, the test would be inconclusive
+          )
+        );
+
+        PrgState parent = PrgState.of(new ForkStmt(childProgram)); // address 0: int *v
+
+        Repository repo = new Repository(parent, dir.resolve("log.txt").toString());
+        Controller controller = new Controller(repo, false);
+
+        controller.allStep();
+
+        assertEquals(new IntValue(5), parent.getHeap().get(1)); // get(1) bcs first allocation is at address 1 (address 0 is null)
+    }
 }
