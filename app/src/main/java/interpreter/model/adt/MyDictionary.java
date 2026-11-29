@@ -6,8 +6,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MyDictionary<K, V> implements IDictionary<K, V> {
-    // Reminder 1 : Constructor - Java automatically generates a constructor with no parameters if u dont write ur custom constructor (the HashMap is created internally, we don't pass it as parameter, so that's why we don't need it in the constructor
-    // Reminder 2 : Final : final prevents a field being reassigned, so we'll have the same instance of a HashMap. We can just change it's contents, but not the hashMap itself
+    /*
+     ~Final vs Immutable~
+        final = the variable can't be reassigned
+        immutable = the object's state can't be changed after creation ("object's state" = the data inside the object)
+     */
     private final HashMap<K, V> dictionary = new HashMap<>();
 
     @Override public synchronized boolean isDefined(K key){ return dictionary.containsKey(key);}
@@ -39,5 +42,13 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     public synchronized Map<K, V> toMap(){
         return Map.copyOf(dictionary);
     }
+
+    @Override
+    public synchronized IDictionary<K, V> copy() {
+        MyDictionary<K, V> dictCopy = new MyDictionary<>();
+        dictCopy.dictionary.putAll(this.dictionary);
+        return dictCopy;  // we don't have a constructor for MyDict, so new MyDictionary<>(dictionary) wouldn't work directly (option 2 was adding that constructor)
+    }
+
     @Override public synchronized String toString() {return dictionary.toString();}
 }

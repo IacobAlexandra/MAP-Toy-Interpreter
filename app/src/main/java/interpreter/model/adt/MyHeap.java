@@ -11,7 +11,7 @@ public class MyHeap implements IHeap {
     private int nextFree = 1; // address 0 means null
 
     @Override
-    public synchronized int allocate(IValue value) {
+    public synchronized int allocate(IValue value) { // sync -> concurrent allocations get distinct addresses
         int address = nextFree++;
         heap.put(address, value);
 
