@@ -8,9 +8,13 @@ import java.util.Map;
 public class MyDictionary<K, V> implements IDictionary<K, V> {
     /*
      ~Final vs Immutable~
+
         final = the variable can't be reassigned
+
         immutable = the object's state can't be changed after creation ("object's state" = the data inside the object)
-     */
+            ~> rule of thumb for immutable:  private final fields, no mutating methods(setters), and immutable field values
+
+    */
     private final HashMap<K, V> dictionary = new HashMap<>();
 
     @Override public synchronized boolean isDefined(K key){ return dictionary.containsKey(key);}
@@ -43,6 +47,10 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
         return Map.copyOf(dictionary);
     }
 
+    // Create a shallow copy of the SymTable.
+    // Shallow is enough cus IValue records are immutable (immutable = object's state(data) can't be modified)
+    //                  Updating a variable replaces its value in that map; it doesn't modify the shared value object.
+    // With mutable values, we would need a deep copy
     @Override
     public synchronized IDictionary<K, V> copy() {
         MyDictionary<K, V> dictCopy = new MyDictionary<>();

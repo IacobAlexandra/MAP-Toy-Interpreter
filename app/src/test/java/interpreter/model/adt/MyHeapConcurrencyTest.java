@@ -7,6 +7,7 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/* Submit 10k allocation tasks to a pool of 8 threads. so kinda 10k / 8 ~= 1250 tasks per threads (ish)*/
 class MyHeapConcurrencyTest {
     @Test
     void concurrentAllocationsGetDistinctAddresses() {
