@@ -23,7 +23,7 @@ public class RunExampleCommand extends Command {
             try {
                 controller.allStep();
             }
-            catch (MyException | InterruptedException e) { // errors the controller cannot solve
+            catch (MyException e) { // errors the controller cannot solve
                 System.out.println("Error: " + e.getMessage());
             }
         }

@@ -82,7 +82,7 @@ public class WhileStmtTest {
 
     @Test
     // v = 1, count = 0 (while (v > 0)  v = v - 1 ; count = count +1 ))
-    void whileExecutesBodySeveralTimes() throws MyException, InterruptedException {
+    void whileExecutesBodySeveralTimes() throws MyException {
 
         VarDeclStmt vVarStmt = new VarDeclStmt("v",new IntType()); // int v;
         AssignStmt vAssignStmt = new AssignStmt("v", new ValueExp(new IntValue(5))); // v = 1
