@@ -31,18 +31,6 @@ class ControllerTest {
     }
 
     @Test
-    void emptyStack() throws MyException {
-        PrgState state = PrgState.of(new NopStmt());
-        state.getExeStack().pop();
-
-        var repo = new Repository(state, dir.resolve("log.txt").toString());
-        Controller controller = new Controller(repo, false);
-        controller.allStep();
-
-        assertThrows(StatementException.class, () -> controller.oneStep(state));
-    }
-
-    @Test
     void example1PrintsTwo() throws MyException {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());

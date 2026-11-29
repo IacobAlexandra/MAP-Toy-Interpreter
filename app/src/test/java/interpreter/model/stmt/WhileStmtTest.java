@@ -67,17 +67,14 @@ public class WhileStmtTest {
         varStmt.execute(state);
         assignStmt.execute(state);
 
-        Repository repo = new Repository(state, dir.resolve("log.txt").toString());
-        Controller controller = new Controller(repo,false);
-
-        controller.oneStep(state); //  pop whileStmt, whileStmt.execute() --> while ( 1 > 0) {} true =>
+        state.oneStep(); //  pop whileStmt, whileStmt.execute() --> while ( 1 > 0) {} true =>
                                     //                  exeStack = [whileStmt(again), body -> TOP OF STACK]
 
         //NOTE: WhileStmt consists of 2 Stmts pushed onto the exeStack!! one is the WhileStmt as an idk, container, and the other one is the body
-        controller.oneStep(state); // pop body, body.execute() --> v = v-1
+        state.oneStep(); // pop body, body.execute() --> v = v-1
                                     //                  exeStack = [whileStmt]
 
-        controller.oneStep(state); // pop while, whileStmt.execute() --> while ( 0 > 0) {} -> does nothing
+        state.oneStep(); // pop while, whileStmt.execute() --> while ( 0 > 0) {} -> does nothing
                                     //                  exeStack = []
 
         assertTrue(state.getExeStack().isEmpty());

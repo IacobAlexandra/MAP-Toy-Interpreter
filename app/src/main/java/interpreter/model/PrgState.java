@@ -1,10 +1,13 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.*;
 import interpreter.model.value.*;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public class PrgState {
@@ -15,20 +18,41 @@ public class PrgState {
     private final IStmt originalProgram;    // Keeps the original program for display, since exeStack is emptied during execution.
     private final IHeap heap;
 
+    private final int id;
+    private static int nextId = 1; // static = belongs to the class, not the individual object
+                                            // => a single variable for all PrgState objects => shared by all threads
+
     public PrgState(IStack<IStmt> exeStack, IDictionary<String, IValue> symTable,
                     IList<IValue> out, IDictionary<StringValue,BufferedReader> fileTable, IHeap heap, IStmt program) {
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
         this.fileTable = fileTable;
-        this.heap = heap;
         this.originalProgram = program;
+        this.heap = heap;
+        this.id = newId();
         exeStack.push(program);
     }
+
+    private static synchronized int newId() { return nextId++; } // synchronized = there's a `lock` on this method,
+                                                                // only one thread can acquire the lock at a time, the otehr threads `wait`.
+                                                                // prevents race conditions on nextId
 
     public static PrgState of(IStmt program) {
         return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(),
                 new MyDictionary<>(), new MyHeap(), program);
+    }
+
+    public boolean isNotCompleted() { return !exeStack.isEmpty(); }
+
+    //one-step execution – executes the Stmt on top of the ExeStack
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty())
+            throw new StatementException("program state stack is empty");
+
+        IStmt crtStmt = exeStack.pop();
+
+        return crtStmt.execute(this);
     }
 
     public IStack<IStmt> getExeStack() {
@@ -53,6 +77,8 @@ public class PrgState {
 
     public IHeap getHeap() {return heap;}
 
+    public int getId() { return id; }
+
     public void setExeStack(IStack<IStmt> newExeStack) {
         exeStack = newExeStack;
     }
@@ -73,6 +99,7 @@ public class PrgState {
     //  files before a demonstration.
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Id: ").append(getId()).append('\n'); // nu ii placea lui IntelliJ daca faceam concatenare directa, dadea warning
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
@@ -86,7 +113,6 @@ public class PrgState {
         // "Sort the addresses, so that two logs of the same program are identical"
         new TreeMap<>(heap.getContent()).forEach((address, value) ->
                 sb.append(address).append(" --> ").append(value).append('\n'));
-
         return sb.toString();
     }
 
@@ -123,6 +149,7 @@ public class PrgState {
         }
 
         StringBuilder result = new StringBuilder();
+        result.append("Id: ").append(getId()).append('\n');
 
         for (int row = 0; row < rows; row++) {
             // Extract each column's part for this row
