@@ -22,13 +22,13 @@ public class Controller {
 
     private void display(PrgState prg){
         if (displayFlag) {
-            System.out.println(prg);
+            System.out.println(prg);    //prg.toString()
         }
     }
     // complete execution – executes until the ExeStack is empty;
     public void allStep() throws MyException {
-        PrgState state = repo.getCrtPrg();
-        repo.logPrgStateExec();
+        PrgState state = repo.getPrgList().getFirst(); // temporary workaround, till we implement the Scheduler
+        repo.logPrgStateExec(state);
 
         if (displayFlag)
             System.out.printf(
@@ -37,13 +37,13 @@ public class Controller {
 
         display(state);
 
-        while (!state.getExeStack().isEmpty()) {
+        while (!state.getExeStack().isEmpty()) { // do oneStep() till ExeStack is empty
             state.oneStep();
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(state);
             state.getHeap().setContent(safeGarbageCollector(
                     getAddrFromSymTable(state.getSymTable().toMap().values()),
                     state.getHeap().getContent()));
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(state);
             display(state);
         }
     }
