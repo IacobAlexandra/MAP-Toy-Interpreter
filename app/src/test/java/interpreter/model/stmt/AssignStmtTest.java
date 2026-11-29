@@ -9,8 +9,7 @@ import interpreter.model.type.IntType;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AssignStmtTest {
     @Test
@@ -21,8 +20,8 @@ public class AssignStmtTest {
 
         PrgState state = PrgState.of(declStmt);
 
-        declStmt.execute(state);
-        assignStmt.execute(state);
+        assertTrue(declStmt.execute(state).isEmpty());
+        assertTrue(assignStmt.execute(state).isEmpty());
 
         assertEquals(new IntValue(5),state.getSymTable().lookup("woop"));
     }

@@ -24,7 +24,7 @@ public class IfStmtTest {
         IfStmt stmt = new IfStmt(exp,pStmt1,pStmt2);
 
         PrgState state = PrgState.of(stmt);
-        stmt.execute(state);
+        assertTrue(stmt.execute(state).isEmpty());
 
         assertEquals(pStmt1, state.getExeStack().pop());
     }

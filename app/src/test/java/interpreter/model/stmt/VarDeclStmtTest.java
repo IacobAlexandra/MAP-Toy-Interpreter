@@ -12,8 +12,7 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class VarDeclStmtTest {
     @Test
@@ -21,7 +20,7 @@ public class VarDeclStmtTest {
         VarDeclStmt stmt = new VarDeclStmt("woop", new IntType());
 
         PrgState state = PrgState.of(stmt);
-        stmt.execute(state);
+        assertTrue(stmt.execute(state).isEmpty());
 
         assertEquals(new IntValue(0), state.getSymTable().lookup("woop"));
     }

@@ -39,7 +39,7 @@ public class WhileStmtTest {
 
         state.getExeStack().pop(); // simulate the controller removing("executing") the whileStmt
 
-        whileStmt.execute(state);   // if `cond` is true: adds itself AGAIN to the exeStack, then the `body`
+        assertTrue(whileStmt.execute(state).isEmpty());   // if `cond` is true: adds itself AGAIN to the exeStack, then the `body`
 
         assertTrue(state.getExeStack().isEmpty());
 

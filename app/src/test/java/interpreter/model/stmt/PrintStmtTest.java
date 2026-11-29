@@ -11,6 +11,7 @@ import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PrintStmtTest{
 
@@ -20,7 +21,7 @@ public class PrintStmtTest{
 
         PrgState state = PrgState.of(stmt);
 
-        stmt.execute(state);
+        assertTrue(stmt.execute(state).isEmpty());
 
         assertEquals(1, state.getOut().size());
     }

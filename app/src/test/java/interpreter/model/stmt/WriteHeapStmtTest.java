@@ -12,8 +12,7 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class WriteHeapStmtTest {
 
@@ -27,11 +26,11 @@ public class WriteHeapStmtTest {
 
         //2. Allocate something in the heap ("initialize")
         NewStmt newStmt = new NewStmt("v", new ValueExp(new IntValue(5)));    // automatically allocates at address 1 (nextFree from MyHeap)
-        newStmt.execute(state); // allocate
+        assertTrue(newStmt.execute(state).isEmpty()); // allocate
 
         //3. Update variable in heap at location
         WriteHeapStmt wh = new WriteHeapStmt("v",new ValueExp(new IntValue(10)));
-        wh.execute(state);
+        assertTrue(wh.execute(state).isEmpty());
 
         ReadHeapExp rhExp = new ReadHeapExp(new VarExp("v"));
 

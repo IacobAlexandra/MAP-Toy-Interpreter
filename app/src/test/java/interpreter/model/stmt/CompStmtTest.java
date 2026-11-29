@@ -6,6 +6,7 @@ import interpreter.model.exp.ValueExp;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CompStmtTest {
     @Test
@@ -16,7 +17,7 @@ public class CompStmtTest {
 
         PrgState state = PrgState.of(stmt);
 
-        stmt.execute(state);
+        assertTrue(stmt.execute(state).isEmpty());
 
         assertEquals(first,state.getExeStack().pop());
         assertEquals(second,state.getExeStack().pop());

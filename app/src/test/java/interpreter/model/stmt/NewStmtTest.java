@@ -26,7 +26,7 @@ public class NewStmtTest {
         VarDeclStmt vStmt = new VarDeclStmt("v",new RefType(new IntType())); // int* v
         PrgState state = PrgState.of(vStmt);
 
-        vStmt.execute(state);
+        assertTrue(vStmt.execute(state).isEmpty());
 
         NewStmt nStmt = new NewStmt("v",new ValueExp(new IntValue(1)));// v = address 1
 
