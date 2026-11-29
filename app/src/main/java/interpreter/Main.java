@@ -8,9 +8,9 @@ import interpreter.view.*;
 import interpreter.repository.*;
 
 public class Main {
-    public static void main(String[] args) {
+    static void main() {
         List<IStmt> programs = List.of(Examples.EX1, Examples.EX2, Examples.EX3,
-                Examples.EX4, Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10);
+                Examples.EX4, Examples.EX5, Examples.EX6, Examples.EX7, Examples.EX8, Examples.EX9, Examples.EX10, Examples.EX11);
 
         TextMenu menu = new TextMenu();
 

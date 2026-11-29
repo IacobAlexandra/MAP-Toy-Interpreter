@@ -158,7 +158,40 @@ class ControllerTest {
         assertEquals(List.of(activeState), resultPrgList);
     }
 
-    //TODO: EX11 to test Scheduler fully
+    @Test
+    /*
+        main thread:
+                SymTable {v -> 10, a -> (1, int)};
+       child thread:
+                SymTable {v -> 32, a -> (1, int)};
+                Heap {1 -> 30}; Out {10, 30,32, 30}
+    */
+    void example11ForkSharesHeapButKeepsVariablesIndependent() throws MyException, InterruptedException {
+        PrgState parent = PrgState.of(Examples.EX11);
+
+        Repository repo = new Repository(parent, dir.resolve("log.txt").toString());
+        Controller controller = new Controller(repo, false);
+
+        controller.allStep();
+
+        // Compare sorted output because thread execution order may vary
+        List<Integer> output = parent.getOut().toList().stream()
+                .map(value -> ((IntValue) value).val())
+                .sorted()
+                .toList();
+
+        assertEquals(List.of(10, 30, 30, 32), output);
+
+        // The child's assignment does not change the parent's variable
+        assertEquals(new IntValue(10), parent.getSymTable().lookup("v"));
+
+        // The child's heap update is visible to the parent
+        assertEquals(new IntValue(30), parent.getHeap().get(1));
+
+        // All states retained by the repository have completed execution
+        assertTrue(repo.getPrgList().stream()
+                .allMatch(state -> !state.isNotCompleted()));
+    }
 
     // NOTE: execute in the pipeline: allStep() → oneStepForAllPrg() → PrgState.oneStep() → stmt.execute(state)
 
@@ -185,4 +218,5 @@ class ControllerTest {
 
         assertEquals(new IntValue(5), parent.getHeap().get(1)); // get(1) bcs first allocation is at address 1 (address 0 is null)
     }
+
 }

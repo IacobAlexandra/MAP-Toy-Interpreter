@@ -1,12 +1,9 @@
 package interpreter.view;
 
-import com.sun.jdi.Value;
 import interpreter.model.exp.*;
 import interpreter.model.stmt.*;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
-
-import javax.swing.plaf.basic.ComboPopup;
 
 public class Examples {
 
@@ -172,5 +169,28 @@ public class Examples {
                                     new PrintStmt(new VarExp("v")))))
     ;
 
+    // EX11: int v; Ref int a; v = 10; new(a, 22); [[ fork(wH(a,30); v = 32; print(v); print(rH(a))) ]];
+    // print(v); print(rH(a))
+    public static final IStmt EX11 =
+            new CompStmt(
+                new VarDeclStmt("v",new IntType()),
+                    new CompStmt( new VarDeclStmt("a", new RefType(new IntType())),
+                        new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(10))),
+                            new CompStmt( new NewStmt("a", new ValueExp(new IntValue(22))), // address 1: int a = 22
+                // [[ fork(wH(a,30); v = 32; print(v); print(rH(a))) ]]
+                new CompStmt(
+                    new ForkStmt(
+                    // child program
+                    new CompStmt(
+                        new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                            new CompStmt( new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                new CompStmt(new PrintStmt(new VarExp("v")),
+                                             new PrintStmt(new ReadHeapExp(new VarExp("a"))))))), // cout << *a
+
+                //print(v); print(rH(a))
+                // parent program continues
+                new CompStmt(new PrintStmt(new VarExp("v")),
+                             new PrintStmt(new ReadHeapExp(new VarExp("a")))))))))
+    ;
 }
 
