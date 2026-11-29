@@ -11,7 +11,7 @@ public class MyHeap implements IHeap {
     private int nextFree = 1; // address 0 means null
 
     @Override
-    public int allocate(IValue value) {
+    public synchronized int allocate(IValue value) {
         int address = nextFree++;
         heap.put(address, value);
 
@@ -19,7 +19,7 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public IValue get(int address) throws ADTException{
+    public synchronized IValue get(int address) throws ADTException{
         if(!heap.containsKey(address)){
             throw new ADTException("No value with given address");
         }
@@ -28,7 +28,7 @@ public class MyHeap implements IHeap {
 
     @Override
     // update oldValue at address `address` with newValue (IValue value)
-    public void update(int address, IValue value) throws ADTException{
+    public synchronized void update(int address, IValue value) throws ADTException{
         if(!heap.containsKey(address)){
             throw new ADTException("No value with given address");
         }
@@ -37,17 +37,17 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public boolean isDefined(int address){ return heap.containsKey(address);}
+    public synchronized boolean isDefined(int address){ return heap.containsKey(address);}
 
     @Override
     // getContent (Map.copyOf(heap))
-    public Map<Integer, IValue> getContent(){ return Map.copyOf(heap);}
+    public synchronized Map<Integer, IValue> getContent(){ return Map.copyOf(heap);}
 
     // NOTE: the heap in MyHeap is NOT final
     // for the Garbage Collector
     @Override
-    public void setContent(Map<Integer, IValue> content) { heap = new HashMap<>(content);}
+    public synchronized void setContent(Map<Integer, IValue> content) { heap = new HashMap<>(content);}
 
-    @Override public String toString() { return heap.toString(); }
+    @Override public synchronized String toString() { return heap.toString(); }
 
 }
