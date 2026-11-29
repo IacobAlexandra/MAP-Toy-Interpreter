@@ -8,11 +8,13 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 //A loop needs no Java loop: WhileStmt puts itself back on the stack,
 //  under its body (sTaCK), as long as the condition is true.
 
 // Syntax: (while (v > 0) (print(v); v = v - 1))
-// Method Call Exp: WhileStmt(new ValueExp(new IntValue(1)), new NopStmt());
+// Method Call, eg: WhileStmt(new ValueExp(new IntValue(1)), new NopStmt());
 
 //EFFECT:
 // if Eval(exp) is true:
@@ -23,7 +25,7 @@ import interpreter.model.value.IValue;
 public record WhileStmt(IExp cond, IStmt body) implements IStmt{
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         IValue value = cond.eval(state.getSymTable(), state.getHeap());
         IStack<IStmt> exeStack = state.getExeStack();
@@ -37,7 +39,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt{
             exeStack.push(body);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override public String toString() { return "(while (" + cond + ") " + body + ")"; }

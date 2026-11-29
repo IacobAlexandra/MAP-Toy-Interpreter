@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 
 // UNSAFE: meaning it deletes TOO MUCH
 //      There are cases when in the heap there is allocated a value, but because of some .update() we lost all pointers to it
-//          the Unsafe Garbage Collector will mistakenly remove that value jut bcs it doesn't have a variable that is a pointer to it
-//                      aka it doesn't appear in the SymTable
+//       the Unsafe Garbage Collector will mistakenly remove that value jut bcs it doesn't have a variable that is a pointer to it
+//                 aka it doesn't appear in the SymTable
 // SAFE: ...
 public final class GarbageCollector {
     private GarbageCollector() {
@@ -39,11 +39,11 @@ public final class GarbageCollector {
         // exp: [IntValue(5), RefValue(1, int), RefValue(1, int)] → {1}
         return symTableValues.stream()
                 .filter(v -> v instanceof RefValue)     // keep only reference values (ignore ints, booleans, strings)
-                //  Stream<IValue>, produces -> RefValue(1, int), RefValue(1, int)]
+                                                                    //  Stream<IValue>, produces -> RefValue(1, int), RefValue(1, int)]
                 .map(v -> ((RefValue) v).address())     // replace each reference value with its address
-                //  Stream<Integer>, produces -> 1,1
+                                                                    //  Stream<Integer>, produces -> 1,1
                 .collect(Collectors.toSet());                 // collect the addresses into a Set (=  removes duplicates)
-        // Set<Integer>, contains ->  {1}
+                                                                    // Set<Integer>, contains ->  {1}
     }
 
     /**
@@ -62,7 +62,8 @@ public final class GarbageCollector {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)); // collect the entries in a Map<address, value>
     }
 
-    // static means the method belongs to the class, so we call it without creating an object. They only need the given parameters, without the GarbageCollector's own parameters
+    // static means the method belongs to the class, so we call it without creating an object.
+    //    It only needs the given parameters, without the GarbageCollector's own parameters
     public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
 
         //* NOTE: full example at the end *
@@ -130,7 +131,7 @@ Set<> reachable = Set<> roots = {2,3}
 changed = true
 
 1st Iteration:  changed = false;
-                    value = heap.get(2) = RefValue(1, int) => reachable.add(1) returns TRUE => {1,2,3}
+                    value = heap.get(2) = RefValue(1, int) => reachable.add(1) returns TRUE => {1,2,3} (It's a set, so it returns true/false)
                             changed = true
                     value = heap.get(3) = IntValue(30) => skip
                 changed = true;

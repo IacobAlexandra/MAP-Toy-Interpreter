@@ -3,10 +3,12 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 
-// Each statement implements execute, which applies its rule to the program state and returns the state
-//(later, when the language gets threads, the returned state will be used).
+import java.util.Optional;
 
+// All the statements of A2–A4 return Optional.empty() – they change the state they receive,
+// but create no thread
+
+// Only ForkStmt returns a program state
 public interface IStmt {
-    PrgState execute(PrgState state) throws MyException;
-    // why do we return PrgState, doesnt it returnthe oriinal object anyways?
+    Optional<PrgState> execute(PrgState state) throws MyException;
 }

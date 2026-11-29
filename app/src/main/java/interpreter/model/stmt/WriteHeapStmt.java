@@ -10,6 +10,8 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 
 // wh() updates the value from the heap at the addres that `varName` points to with the value in `exp`
 
@@ -22,7 +24,7 @@ new(v, 40); => heap {1 -> 30, 2 -> 40} (variable v pointer to address 2, which h
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt{     // wH(v, exp)
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IHeap heap = state.getHeap();
         IValue value;
 
@@ -34,7 +36,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt{     // w
             throw new StatementException("Wh:" + e.getMessage());
         }
 
-        //2. Check that the variable is a reference, then DOWNCAST
+        //2. Check that the variable is a reference value, then DOWNCAST to RefValue
         if (! (value instanceof RefValue ref)){
             throw new StatementException("Wh: Value " + value.toString() + " is not a reference");
         }
@@ -54,11 +56,10 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt{     // w
             throw new StatementException("Wh: Address " + address + " is not in the heap");
         }
 
-
         //5. Update value at `address`
         heap.update(address, newValue);
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

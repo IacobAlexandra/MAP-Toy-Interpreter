@@ -30,5 +30,6 @@ public class Main {
 }
 
 // .\gradlew build
+// .\gradlew test
 // .\gradlew run --console=plain
-// git switch --detach A3 ( nu uita `git switch main` la final)
+// prezint tag-ul: git switch --detach A3 ( ies din tag: `git switch main`)

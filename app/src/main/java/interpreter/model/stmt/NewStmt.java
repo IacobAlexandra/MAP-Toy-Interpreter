@@ -7,16 +7,18 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 // varName = the identifier for where we want to SAVE the number ( it should've already been declared)
 
 public record NewStmt(String varName, IExp exp) implements IStmt { // S11
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         // Check that:
         //     the variable exists
         //     the variable contains a RefValue
-        //     the expression's value == the reference's(variable's) locationType
+        //     the expression's value == the reference/variable's locationType
 
         var symTable = state.getSymTable();
 
@@ -26,7 +28,7 @@ public record NewStmt(String varName, IExp exp) implements IStmt { // S11
         if (!(symTable.lookup(varName) instanceof RefValue ref))
             throw new StatementException("new: " + varName + " is not a reference");
 
-        // get the value t
+        // get the value
         IValue value = exp.eval(symTable, state.getHeap());
 
         // NOTE: In our ToyLanguage, the data type allocated to an address (aka `locationType`) is FINAL.
@@ -45,7 +47,7 @@ public record NewStmt(String varName, IExp exp) implements IStmt { // S11
         //3. NewStmt allocates a heap location
         //4. HERE!! symtable.update()  -> change defaultValue to the real Address
         symTable.update(varName, new RefValue(address, ref.locationType()));
-        return state;
+        return Optional.empty();
     }
 
     @Override public String toString() { return "new(" + varName + ", " + exp + ")"; }

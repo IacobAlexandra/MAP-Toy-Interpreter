@@ -27,14 +27,15 @@ public class Controller {
         }
     }
 
-    //one-step execution – executes the statement on top of the ExeStack (one rule S1–S6)
+    //one-step execution – executes the Stmt on top of the ExeStack
     public PrgState oneStep(PrgState state) throws MyException {
         var stack = state.getExeStack();
 
         if (stack.isEmpty()) throw new StatementException("program state stack is empty");
 
         IStmt crtStmt = stack.pop();
-        return crtStmt.execute(state);
+        crtStmt.execute(state); // modifies state, returns Optional<PrgState>
+        return state;// returns the parameter it received as a parameter, now modified
     }
     // complete execution – executes until the ExeStack is empty;
     public void allStep() throws MyException {

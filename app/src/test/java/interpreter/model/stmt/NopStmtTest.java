@@ -12,6 +12,6 @@ public class NopStmtTest {
         NopStmt stmt = new NopStmt();
 
         PrgState state = PrgState.of(stmt);
-        assertSame(state, stmt.execute(state));
+        assertTrue(stmt.execute(state).isEmpty());
     }
 }

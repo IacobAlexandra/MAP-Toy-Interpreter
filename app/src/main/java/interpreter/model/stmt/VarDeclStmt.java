@@ -6,13 +6,15 @@ import interpreter.model.PrgState;
 import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 // Rule S3 - Type Id
 public record VarDeclStmt(String name, IType type) implements IStmt{
     @Override
-    public PrgState execute(PrgState state) throws MyException{
+    public Optional<PrgState> execute(PrgState state) throws MyException{
         // We just declare, no assignment yet, no "actual" value
         // So we'll initialize it with de default value for its type.
-        //like saying "int i; => i = 0;" just a workaround, ig
+        //like saying "int i; => i = 0;"
 
         var symTable =  state.getSymTable();
 
@@ -22,7 +24,7 @@ public record VarDeclStmt(String name, IType type) implements IStmt{
         }
 
         symTable.put(name, type.defaultValue());
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString() { return type + " " + name;}

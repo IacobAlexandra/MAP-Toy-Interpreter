@@ -6,11 +6,13 @@ import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 
+import java.util.Optional;
+
 
 // S5 - if Exp then Stmt1 else Stmt2
 public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt {
 
-    @Override public PrgState execute(PrgState state) throws MyException {
+    @Override public Optional<PrgState> execute(PrgState state) throws MyException {
 
         //NOTE: in C/C++, yes, if(3) is true, if(n), where n=3 is true
         //  BUT, in Java, if(3) doesn't compile. it MUST be a boolean
@@ -30,7 +32,7 @@ public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt {
         else{
             state.getExeStack().push(elseS);
         }
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString() {return "(if " + cond + " then " + thenS + " else " + elseS + ")";}

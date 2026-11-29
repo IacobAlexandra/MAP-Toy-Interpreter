@@ -44,6 +44,7 @@ public class MyHeap implements IHeap {
     public Map<Integer, IValue> getContent(){ return Map.copyOf(heap);}
 
     // NOTE: the heap in MyHeap is NOT final
+    // for the Garbage Collector
     @Override
     public void setContent(Map<Integer, IValue> content) { heap = new HashMap<>(content);}
 
