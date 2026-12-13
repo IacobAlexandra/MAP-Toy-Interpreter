@@ -3,10 +3,12 @@ package interpreter.model.stmt;
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
 import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyList;
 import interpreter.model.adt.MyStack;
+import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
@@ -35,5 +37,23 @@ public class VarDeclStmtTest {
         stmt1.execute(state);
 
         assertThrows(StatementException.class, () -> stmt2.execute(state));
+    }
+
+    @Test
+    void typecheckAddsVariableAndType() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        VarDeclStmt stmt = new VarDeclStmt("v", new IntType());
+
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+        assertEquals(new IntType(), typeEnv.lookup("v"));
+    }
+
+    @Test
+    void typecheckDuplicateDeclarationThrows() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        typeEnv.put("v", new IntType());
+        VarDeclStmt stmt = new VarDeclStmt("v", new IntType());
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
     }
 }

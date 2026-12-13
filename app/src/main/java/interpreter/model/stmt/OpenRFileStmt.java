@@ -2,7 +2,10 @@ package interpreter.model.stmt;
 
 import interpreter.exceptions.*;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.*;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
 import interpreter.model.value.*;
 
 import java.io.BufferedReader;
@@ -34,5 +37,14 @@ public record OpenRFileStmt(IExp exp) implements IStmt { // S8
         return Optional.empty();
     }
     @Override public String toString() { return "openRFile(" + exp + ")"; }
+
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!exp.typecheck(typeEnv).equals(new StringType()))
+            throw new TypeCheckException("openRFile: " + exp + " is not a string");
+
+        exp.typecheck(typeEnv);
+        return typeEnv;
+    }
 }
 

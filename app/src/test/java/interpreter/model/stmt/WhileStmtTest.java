@@ -3,11 +3,14 @@ package interpreter.model.stmt;
 import interpreter.controller.Controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
 import interpreter.model.exp.ArithExp;
 import interpreter.model.exp.RelationalExp;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.exp.VarExp;
+import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
@@ -131,4 +134,48 @@ public class WhileStmtTest {
         assertThrows(StatementException.class, () -> loop.execute(state));
     }
 
+    @Test
+    void typecheckBooleanConditionAndValidBodyAreAccepted() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        WhileStmt stmt = new WhileStmt(
+                new ValueExp(new BoolValue(true)),
+                new PrintStmt(new ValueExp(new IntValue(5)))
+        );
+
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckNonBooleanConditionThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        WhileStmt stmt = new WhileStmt(
+                new ValueExp(new IntValue(5)),
+                new NopStmt()
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckInvalidBodyThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        WhileStmt stmt = new WhileStmt(
+                new ValueExp(new BoolValue(true)),
+                new PrintStmt(new VarExp("unknown"))
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckBodyDeclarationDoesNotChangeOuterEnvironment() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        WhileStmt stmt = new WhileStmt(
+                new ValueExp(new BoolValue(true)),
+                new VarDeclStmt("x", new IntType())
+        );
+
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+        assertFalse(typeEnv.isDefined("x"));
+    }
 }

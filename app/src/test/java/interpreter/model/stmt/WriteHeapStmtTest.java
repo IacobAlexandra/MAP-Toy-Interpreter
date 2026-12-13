@@ -1,13 +1,17 @@
 package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
 import interpreter.model.exp.ReadHeapExp;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.exp.VarExp;
+import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.model.type.StringType;
+import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
@@ -83,5 +87,40 @@ public class WriteHeapStmtTest {
         WriteHeapStmt wh = new WriteHeapStmt("v",new ValueExp(new IntValue(10)));   // try to update with int
 
         assertThrows(StatementException.class, () -> wh.execute(state));
+    }
+
+    @Test
+    void typecheckMatchingReferenceAndExpressionAreAccepted() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        typeEnv.put("v", new RefType(new IntType()));
+        WriteHeapStmt stmt = new WriteHeapStmt("v", new ValueExp(new IntValue(5)));
+
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckUndeclaredVariableThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        WriteHeapStmt stmt = new WriteHeapStmt("v", new ValueExp(new IntValue(5)));
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckNonReferenceVariableThrows() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        typeEnv.put("v", new IntType());
+        WriteHeapStmt stmt = new WriteHeapStmt("v", new ValueExp(new IntValue(5)));
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckWrongExpressionTypeThrows() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        typeEnv.put("v", new RefType(new IntType()));
+        WriteHeapStmt stmt = new WriteHeapStmt("v", new ValueExp(new BoolValue(true)));
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
     }
 }

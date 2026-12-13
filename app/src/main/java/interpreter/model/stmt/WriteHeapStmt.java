@@ -4,9 +4,13 @@ package interpreter.model.stmt;
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.IType;
+import interpreter.model.type.RefType;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
@@ -14,6 +18,7 @@ import java.util.Optional;
 
 
 // wh() updates the value from the heap at the addres that `varName` points to with the value in `exp`
+// wH(v, 30) == *v = 30; (c++)
 
 /*
 new(v, 20); => heap { 1 -> 20 } (variable v pointer to address 1, which has value 20)
@@ -64,4 +69,21 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt{     // w
 
     @Override
     public String toString() {return "wH(" + varName + ", "+ exp.toString() + ")"; }
+
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("WriteHeap: variable " + varName + " is not declared");
+
+        // Check that the variable has type Ref(T) and the expression has type T
+            // wH(v, 30) == *v = 30; (c++)
+        IType typeVar = typeEnv.lookup(varName);
+        IType typeExp = exp.typecheck(typeEnv);
+
+        if (!typeVar.equals(new RefType(typeExp)))
+            throw new TypeCheckException("WriteHeap: the variable has type " + typeVar
+                    + ", the expression has type " + typeExp);
+
+        return typeEnv;
+    }
 }

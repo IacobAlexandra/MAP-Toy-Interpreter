@@ -2,8 +2,13 @@ package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
 import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
+import interpreter.model.type.IType;
+import interpreter.model.type.IntType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
@@ -42,5 +47,78 @@ public class IfStmtTest {
 
         PrgState state = PrgState.of(stmt);
         assertThrows(StatementException.class, () -> stmt.execute(state));
+    }
+    @Test
+    void typecheckBooleanConditionAndValidBranchesAreAccepted() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new BoolValue(true)),
+                new PrintStmt(new ValueExp(new IntValue(5))),
+                new NopStmt()
+        );
+
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckNonBooleanConditionThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new IntValue(5)),
+                new NopStmt(),
+                new NopStmt()
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckInvalidThenBranchThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new BoolValue(true)),
+                new PrintStmt(new VarExp("unknown")),
+                new NopStmt()
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckInvalidElseBranchThrowsEvenWhenConditionIsTrue() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new BoolValue(true)),
+                new NopStmt(),
+                new PrintStmt(new VarExp("unknown"))
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckBranchesUseSeparateCopies() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new BoolValue(true)),
+                new VarDeclStmt("x", new IntType()),
+                new VarDeclStmt("x", new IntType())
+        );
+
+        // Both branches can declare x without affecting each other or the outer environment.
+        assertSame(typeEnv, stmt.typecheck(typeEnv));
+        assertFalse(typeEnv.isDefined("x"));
+    }
+
+    @Test
+    void typecheckThenDeclarationIsUnknownInElse() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        IfStmt stmt = new IfStmt(
+                new ValueExp(new BoolValue(true)),
+                new VarDeclStmt("x", new IntType()),
+                new PrintStmt(new VarExp("x"))
+        );
+
+        assertThrows(TypeCheckException.class, () -> stmt.typecheck(typeEnv));
     }
 }
