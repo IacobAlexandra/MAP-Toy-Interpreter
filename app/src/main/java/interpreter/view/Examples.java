@@ -185,7 +185,8 @@ public class Examples {
                         new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
                             new CompStmt( new AssignStmt("v", new ValueExp(new IntValue(32))),
                                 new CompStmt(new PrintStmt(new VarExp("v")),
-                                             new PrintStmt(new ReadHeapExp(new VarExp("a"))))))), // cout << *a
+                                             new PrintStmt(new ReadHeapExp(new VarExp("a"))))))
+                    ), // cout << *a
 
                 //print(v); print(rH(a))
                 // parent program continues
