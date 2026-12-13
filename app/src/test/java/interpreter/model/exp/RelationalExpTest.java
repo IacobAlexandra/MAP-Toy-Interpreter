@@ -2,8 +2,11 @@ package interpreter.model.exp;
 
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyHeap;
+import interpreter.model.type.BoolType;
+import interpreter.model.type.IType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
@@ -63,5 +66,35 @@ public class RelationalExpTest {
 
         RelationalExp exp = new RelationalExp(RelOp.LT, right, left);
         assertThrows(ExpressionException.class, () -> exp.eval(symtable,heap));
+    }
+
+    @Test
+    void typecheckOnBothOperandsIntReturnsBool() throws MyException {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ValueExp left = new ValueExp(new IntValue(8));
+        ValueExp right = new ValueExp(new IntValue(3));
+        RelationalExp exp = new RelationalExp(RelOp.GT, left, right);
+
+        assertEquals(new BoolType(), exp.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckOnNonIntFirstOperandThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ValueExp left = new ValueExp(new BoolValue(true));
+        ValueExp right = new ValueExp(new IntValue(3));
+        RelationalExp exp = new RelationalExp(RelOp.GT, left, right);
+
+        assertThrows(TypeCheckException.class, () -> exp.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckOnNonIntSecondOperandThrows() {
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ValueExp left = new ValueExp(new IntValue(8));
+        ValueExp right = new ValueExp(new BoolValue(true));
+        RelationalExp exp = new RelationalExp(RelOp.GT, left, right);
+
+        assertThrows(TypeCheckException.class, () -> exp.typecheck(typeEnv));
     }
 }

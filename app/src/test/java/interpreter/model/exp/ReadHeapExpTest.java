@@ -2,9 +2,12 @@ package interpreter.model.exp;
 
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
 import interpreter.model.stmt.NewStmt;
 import interpreter.model.stmt.VarDeclStmt;
+import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.model.value.IntValue;
@@ -54,6 +57,33 @@ public class ReadHeapExpTest {
 
         ReadHeapExp rhExp = new ReadHeapExp(vExp);
         assertThrows(ExpressionException.class, () -> rhExp.eval(state.getSymTable(),state.getHeap()));
+    }
+
+    @Test
+    void typecheckRefIntReturnsInts() throws MyException{
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ReadHeapExp exp = new ReadHeapExp(new VarExp("v")); // v*
+        typeEnv.put("v", new RefType(new IntType())); // simulate VarDeclStmt
+
+        assertEquals(new IntType(), exp.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckRefRefIntReturnsRefInts() throws MyException{
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ReadHeapExp exp = new ReadHeapExp(new VarExp("v"));
+        typeEnv.put("v", new RefType(new RefType(new IntType()))); // simulate VarDeclStmt
+
+        assertEquals(new RefType(new IntType()), exp.typecheck(typeEnv));
+    }
+
+    @Test
+    void typecheckExpNotRefThrows(){
+        MyDictionary<String, IType> typeEnv = new MyDictionary<>();
+        ReadHeapExp exp = new ReadHeapExp(new VarExp("v"));
+        typeEnv.put("v", new IntType()); // not a reference
+
+        assertThrows(TypeCheckException.class, () -> exp.typecheck(typeEnv));
     }
 
 }

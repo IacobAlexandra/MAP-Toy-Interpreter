@@ -14,6 +14,6 @@ import java.util.Optional;
 // Only ForkStmt returns a program state
 public interface IStmt {
     Optional<PrgState> execute(PrgState state) throws MyException;
-    Dictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException;
+    // Dictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException;
 
 }
